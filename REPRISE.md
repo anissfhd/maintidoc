@@ -21,7 +21,7 @@ Trois consignes viennent de `Important.txt` :
 |---|---|
 | Utiliser des données existantes, ne pas en créer | ViDoRe V3, rapports FAA et deepset/prompt-injections, tous téléchargés |
 | Ne pas utiliser FastMCP | SDK MCP officiel 2.x, classe `MCPServer` |
-| Connexion avec Telegram | Bot relié à un vrai compte ; une vraie question reste à envoyer |
+| Connexion avec Telegram | Bot relié à un vrai compte ; `/historique` essayé avec succès |
 
 | Où | Quoi |
 |---|---|
@@ -132,7 +132,7 @@ L'indexation des manuels prend environ 45 minutes.
 | 6. Évaluation | Faite ; 24 jugements à relire (étape C) |
 | 6. Fine-tuning LoRA du reranker, projet séparé | Fait ; gain non démontré, donc non activé |
 | 7. Application web | Faite et essayée |
-| 7. Telegram | Compte relié, **question réelle à envoyer** (étape A) |
+| 7. Telegram | Compte relié et `/historique` essayé ; ticket et photo à essayer en vrai |
 | 7. Docker, MLflow, Prometheus, Grafana | Faits et essayés (étape B) |
 | 7. Documentation et diaporama | Faits ; répétition à faire (étape D) |
 
@@ -204,7 +204,7 @@ docker compose --profile telegram --profile suivi down
 - Si le moteur de Docker ne répond pas au premier démarrage, quittez Docker Desktop, tapez `wsl --shutdown`, relancez-le.
 - Reste à faire : garder des captures d'écran pour la soutenance.
 
-### C. Relire les 24 réponses jugées (obligatoire, environ 1 heure)
+### C. Relire les 24 réponses jugées (conseillé, environ 1 heure)
 
 Le jugement « juste, partielle, sans réponse, fausse » a été fait par Claude. Il faut une lecture humaine.
 
