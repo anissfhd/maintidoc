@@ -29,6 +29,9 @@ Trois consignes viennent de `Important.txt` :
 | Release `donnees-v1` du dépôt | Manuels, index Qdrant, figures, historique FAA, modèles ONNX, résultat du fine-tuning (868 Mo) |
 | Nulle part, volontairement | `.env`, mots de passe et comptes : ils sont recréés sur chaque PC |
 
+Les données sont à part, car GitHub refuse les fichiers de plus de 100 Mo dans un dépôt normal. Les prendre dans la
+release évite aussi environ 45 minutes d'indexation.
+
 Technologies : Python 3.11, FastAPI, LangGraph, Qdrant, ONNX Runtime, Ollama (`qwen3-vl:2b-instruct`), SQLite, Docker
 Compose, MLflow, Prometheus, Grafana.
 
@@ -139,7 +142,18 @@ L'indexation des manuels prend environ 45 minutes.
 | Attaques par injection arrêtées | 83 %, à 98 % de précision |
 | Réponses rédigées, 24 questions | 6 justes, 7 partielles, 9 sans réponse, 2 fausses |
 
-Point faible principal : le modèle de langage local, choisi petit pour un PC de 8 Go sans carte graphique.
+Point faible principal : le modèle de langage local, choisi petit pour un PC de 8 Go sans carte graphique. La traduction
+fait aussi des erreurs, par exemple « porte-voiture 22 » pour « Door 22 ». La version anglaise et la page du manuel font foi.
+
+### Vérifié avant l'envoi, le 26 décembre 2026
+
+- Installation complète refaite depuis GitHub, dans un dossier neuf de l'ancien PC : 124 tests réussis, connexion,
+  historique, refus d'une injection et réponse citée. **Elle n'a pas été essayée sur un autre ordinateur.**
+- Deux problèmes corrigés à cette occasion :
+  - la notice de reconstruction oubliait le classifieur d'injection. Sans lui, 12 % des attaques sont arrêtées au lieu
+    de 83 %, sans message d'erreur. La release le contient déjà ;
+  - une coupure de connexion obligeait à tout retélécharger. `scripts/colis.py telecharger` reprend où il s'est arrêté.
+
 Détails : [évaluation](docs/evaluation.md), [architecture](docs/architecture.md), [données](docs/donnees.md).
 
 ## 4. Étapes restantes
