@@ -26,7 +26,7 @@ GLOSSARY = {
     "hose": "tuyau", "wheel well": "logement de train", "landing gear": "train d'atterrissage", "nose": "nez", "tail": "queue",
     "upwind": "du côté d'où vient le vent", "exhaust": "échappement", "screen|strainer": "filtre tamis",
     "center wing": "partie centrale de la voilure", "fuel tank": "réservoir de carburant", "fuel": "carburant",
-    "shelter": "abri", "shelter door": "porte de l'abri", "nitrogen": "azote", "aircrew": "équipage",
+    "shelter": "abri", "shelter door": "porte de l'abri", "door": "porte", "nitrogen": "azote", "aircrew": "équipage",
     "aft": "en arrière", "forward": "en avant", "torque": "couple de serrage", "torque wrench": "clé dynamométrique",
     "primer": "primaire", "topcoat": "couche de finition", "sealant": "mastic d'étanchéité",
     "coating": "revêtement", "rust": "rouille", "pitting": "corrosion par piqûres", "cleaning compound": "produit nettoyant",
@@ -49,7 +49,7 @@ _MUST_KEEP = [
     (r"\bwings?\b", r"\bailes?\b|voilure"), (r"\bleft\b", r"gauche"), (r"\bright (?:side|wing|engine|hand)\b", r"droit"),
     (r"\bopen(?:ed|ing)?\b", r"ouv"), (r"\bclosed?\b|\bclosing\b", r"ferm"), (r"\bbelow\b", r"dessous|inférieur|moins"),
     (r"\bfuel\b", r"carburant|avitaill|essence|kéros"), (r"\boil\b", r"huile"), (r"\bwater\b", r"\beaux?\b|aqueu"),
-    (r"\boxygen\b", r"oxyg"), (r"\bnitrogen\b", r"azote|nitrog"), (r"\bshelters?\b", r"abri"), (r"\bdoors?\b", r"porte"),
+    (r"\boxygen\b", r"oxyg"), (r"\bnitrogen\b", r"azote|nitrog"), (r"\bshelters?\b", r"abri"), (r"\bdoors?\b", r"\bportes?\b(?!-)"),
     (r"\babove\b", r"dessus|supérieur|plus|delà"), (r"\bupwind\b", r"vent"), (r"\bin excess of\b", r"supérieur|plus|dépass|delà"),
 ]  # fmt: skip
 # Contraires : le français ne peut pas contenir l'un quand l'anglais ne contient que l'autre.

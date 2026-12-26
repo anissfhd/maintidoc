@@ -427,7 +427,7 @@ def create_app(
         index = await asyncio.to_thread(context["vectors"].count)
         return {
             "version": __version__, "index": index, "maintenance": maintenance,
-            "modele": llm.name, "modele_pret": await llm.ready(),
+            "modele": llm.name, "modele_pret": await llm.ready(), "reranker": settings.reranker,
             "qdrant": "embarqué" if context["vectors"].embedded else "serveur",
         }  # fmt: skip
 

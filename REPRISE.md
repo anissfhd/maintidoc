@@ -104,7 +104,7 @@ ollama pull qwen3-vl:2b-instruct
 uv run python -m pytest
 ```
 
-Résultat attendu : `124 passed`.
+Résultat attendu : `126 passed`.
 
 **9. Lancer :**
 
@@ -143,7 +143,7 @@ L'indexation des manuels prend environ 45 minutes.
 | Réponses rédigées, 24 questions | 6 justes, 7 partielles, 9 sans réponse, 2 fausses |
 
 Point faible principal : le modèle de langage local, choisi petit pour un PC de 8 Go sans carte graphique. La traduction
-fait aussi des erreurs, par exemple « porte-voiture 22 » pour « Door 22 ». La version anglaise et la page du manuel font foi.
+fait aussi des erreurs, par exemple « engin rotatif AV-8 » pour « AV-8 moteur tournant ». La version anglaise et la page du manuel font foi.
 
 ### Vérifié avant l'envoi, le 26 décembre 2026
 

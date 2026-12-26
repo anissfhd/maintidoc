@@ -133,6 +133,8 @@ async def test_traduction_garde_citations_et_numeros():
     ("The valves will close unless in the closed position.", "Les robinets s'ouvrent sauf en position fermée.", False),  # cas réel
     ("Simultaneous servicing of fuel is normal.", "L'entretien simultané de l'huile est normal.", False),  # cas réel
     ("Open the valve on the left side.", "Ouvrir la vanne du côté gauche.", True),
+    ("The controls are inside Door 22.", "Les commandes sont dans le porte-voiture 22.", False),  # cas réel
+    ("The controls are inside Door 22.", "Les commandes sont derrière la porte 22.", True),
     ("Stay 25 feet away.", "Rester à 50 pieds.", False),
 ])  # fmt: skip
 def test_traduction_infidele_refusee(english, french, expected):

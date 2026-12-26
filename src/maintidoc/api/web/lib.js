@@ -42,6 +42,30 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
+const ICONS = {
+  assistant: "M4 5h16v11H9l-5 4z M8 9h8 M8 12h5",
+  validations: "M9 12l2 2 4-5 M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
+  equipements: "M10.5 13.5L3 11l1.5-1.5 7 .5L16 5.500a2 2 0 0 1 2.800 2.800L14 13l.5 7L13 21.500z M10.500 13.500l-3.500 3.500 M7 17l-3-.5 M7 17l.5 3",
+  tickets: "M8 4h8v3H8z M8 5.500H5V21h14V5.500h-3 M9 12h6 M9 16h4",
+  manuels: "M4 5c3-1 6-.5 8 1.500C14 4.500 17 4 20 5v13c-3-1-6-.5-8 1.500-2-2-5-2.500-8-1.500z M12 6.500v13",
+  supervision: "M4 20V4 M4 20h16 M8 16v-4 M12 16V8 M16 16v-6",
+  compte: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c.5-4 3.500-6 8-6s7.500 2 8 6",
+  photo: "M4 7h4l1.500-2h5L16 7h4v12H4z M12 16a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400z",
+  soleil: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.400 1.400 M17.600 17.600L19 19 M5 19l1.400-1.400 M17.600 6.400L19 5",
+  lune: "M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z",
+  sortie: "M10 4H5v16h5 M14 8l4 4-4 4 M18 12H9",
+  retour: "M14 6l-6 6 6 6",
+};
+
+/** Icône décorative : le texte voisin ou l'attribut aria-label porte le sens. */
+export function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("class", "icon"); svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", ICONS[name]); svg.append(path);
+  return svg;
+}
+
 /** Les images sont protégées par le jeton : on les charge puis on les affiche depuis la mémoire. */
 export async function loadImage(img, path) {
   img.dataset.path = path;
@@ -83,10 +107,11 @@ export const number = (value) => (value ?? 0).toLocaleString("fr-FR");
 export const date = (value) => new Date(value).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
 export const moment = (value) => new Date(value).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
 
-export function table(caption, columns, rows, empty) {
+export const emptyState = (name, title, text) => el("div", { class: "empty" }, icon(name), el("h2", {}, title), text && el("p", { class: "muted" }, text));
+
+export function table(columns, rows, empty, rowClass = () => null) {
   if (!rows.length) return el("p", { class: "muted" }, empty);
   return el("div", { class: "scroll" }, el("table", {},
-    caption && el("caption", {}, caption),
     el("thead", {}, el("tr", {}, columns.map(([title, , kind]) => el("th", { scope: "col", class: kind }, title)))),
-    el("tbody", {}, rows.map((row) => el("tr", {}, columns.map(([, cell, kind]) => el("td", { class: kind }, cell(row))))))));
+    el("tbody", {}, rows.map((row) => el("tr", { class: rowClass(row) }, columns.map(([, cell, kind]) => el("td", { class: kind }, cell(row))))))));
 }

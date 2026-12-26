@@ -27,6 +27,7 @@ export function openPage(doc, title, page) {
 $("page-prev").addEventListener("click", () => show(current.page - 1));
 $("page-next").addEventListener("click", () => show(current.page + 1));
 $("page-close").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
 dialog.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") show(current.page - 1);
   if (e.key === "ArrowRight") show(current.page + 1);

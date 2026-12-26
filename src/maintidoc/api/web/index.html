@@ -5,15 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MaintiDoc</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
   <main id="login" class="login" hidden>
+    <section class="login-intro">
+      <p class="brand"><img src="icon.svg" alt="" width="40" height="40">MaintiDoc</p>
+      <p class="login-title">L'assistant de maintenance qui cite la page du manuel.</p>
+      <ul>
+        <li>Chaque réponse renvoie à la page d'où elle vient.</li>
+        <li>L'historique des appareils vient des rapports publics de la FAA.</li>
+        <li>Aucun ticket n'est créé sans validation humaine.</li>
+      </ul>
+    </section>
     <form id="login-form" class="login-card">
-      <h1>MaintiDoc</h1>
-      <p>L'assistant de maintenance qui cite la page du manuel.</p>
-      <label>Identifiant <input name="username" autocomplete="username" required maxlength="60"></label>
+      <div>
+        <h1>Connexion</h1>
+        <p class="muted">Vos droits dépendent de votre rôle.</p>
+      </div>
+      <label>Identifiant <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="60"></label>
       <label>Mot de passe <input name="password" type="password" autocomplete="current-password" required></label>
+      <label class="check"><input type="checkbox" id="show-password"> Afficher le mot de passe</label>
       <button class="primary">Se connecter</button>
       <p class="error" role="alert" id="login-error"></p>
     </form>
@@ -21,9 +34,13 @@
 
   <div id="shell" class="shell" hidden>
     <header class="bar">
-      <a class="brand" href="#assistant">MaintiDoc</a>
+      <a class="brand" href="#assistant"><img src="icon.svg" alt="" width="28" height="28">MaintiDoc</a>
       <nav id="nav" aria-label="Sections"></nav>
-      <div class="who"><span id="who"></span><button id="logout" class="quiet">Déconnexion</button></div>
+      <div class="who">
+        <span id="who"></span>
+        <button id="theme" class="icon-button" type="button"></button>
+        <button id="logout" class="icon-button" type="button" title="Déconnexion" aria-label="Déconnexion"></button>
+      </div>
     </header>
     <div id="view" class="view" tabindex="-1"></div>
   </div>
