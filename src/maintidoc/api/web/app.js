@@ -76,10 +76,10 @@ $("show-password").addEventListener("change", (event) => { $("login-form").eleme
 $("login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget, button = form.querySelector("button");
-  button.disabled = true;
+  button.disabled = true; $("login-error").textContent = "";
   try {
     const result = await api("/api/login", { method: "POST", json: { username: form.elements.username.value, password: form.elements.password.value } });
-    session.set(result.token); form.reset(); form.elements.password.type = "password"; $("login-error").textContent = "";
+    session.set(result.token); form.reset(); form.elements.password.type = "password";
     enter(result.user);
   } catch (error) { $("login-error").textContent = error.message; }
   button.disabled = false;

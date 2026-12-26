@@ -90,20 +90,25 @@ export async function documentsView(user, refresh) {
     button.disabled = true; message.textContent = "Indexation en cours. Un gros manuel peut prendre plusieurs minutes.";
     try {
       const report = await (await request("/api/documents", { method: "POST", body: new FormData(form) })).json();
-      message.textContent = report.skipped ? "Ce fichier est déjà indexé." : `Manuel indexé : ${report.pages} pages, ${report.passages} passages, ${report.figures} figures.`;
+      message.textContent = report.skipped ? "Ce fichier est déjà indexé." : `Manuel indexé : ${report.pages} page(s), ${report.passages} passage(s), ${report.figures} figure(s).`;
       form.reset();
+      rows.splice(0, rows.length, ...await api("/api/documents"));
+      page.querySelector(".head p").textContent = intro();
+      page.querySelector("input[type=search]").dispatchEvent(new Event("input")); // réaffiche la liste
     } catch (error) { message.textContent = error.message; }
     button.disabled = false;
   } },
     el("div", { class: "filters" }, el("label", {}, "Fichier PDF", el("input", { type: "file", name: "file", accept: "application/pdf", required: true })), el("label", {}, "Titre", el("input", { name: "title", required: true, minLength: 3, maxLength: 160 })),
       el("label", {}, "Diffusion", Object.assign(select("interne"), { name: "classification" })), el("button", { class: "primary" }, "Indexer")));
-  return sheet("Manuels", `${rows.length} manuels accessibles avec votre rôle (${user.role}).`, manage && el("details", { class: "panel" }, el("summary", {}, "Ajouter un manuel"), upload), message,
+  const intro = () => `${rows.length} manuels accessibles avec votre rôle (${user.role}).`;
+  const page = sheet("Manuels", intro(), manage && el("details", { class: "panel" }, el("summary", {}, "Ajouter un manuel"), upload), message,
     ...filterable("Filtrer les manuels", rows, (r) => `${r.title} ${r.source}`, (kept) => table([
       ["Manuel", (r) => el("div", {}, el("button", { type: "button", class: "link", onclick: () => openPage(r.id, r.title, 1) }, r.title), el("p", { class: "note" }, r.source))],
       ["Diffusion", (r) => { if (!manage) return level(r.classification); const s = select(r.classification); s.addEventListener("change", () => { r.classification = s.value; change(r, s.value); }); return s; }],
       ["Pages", (r) => number(r.pages), "right"], ["Passages", (r) => number(r.passages), "right"], ["Figures", (r) => number(r.figures), "right"],
       ["Version", (r) => r.version, "right"],
     ], kept, rows.length ? "Aucun manuel ne correspond." : "Aucun manuel n'est indexé.")));
+  return page;
 }
 
 const percent = (value) => `${(value * 100).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
@@ -137,8 +142,9 @@ export async function accountView(user) {
   const create = async () => {
     try {
       const { code, minutes } = await api("/api/telegram/code", { method: "POST" });
-      const copy = el("button", { type: "button", onclick: async () => { try { await navigator.clipboard.writeText(`/lier ${code}`); copy.textContent = "Copié"; } catch { copy.textContent = "Copie impossible"; } } }, "Copier la commande");
-      place.replaceChildren(el("div", { class: "code" }, el("strong", {}, code), copy), el("p", {}, "Envoyez ce message au bot dans les ", `${minutes} minutes : `, el("strong", {}, `/lier ${code}`)));
+      const command = el("strong", {}, `/lier ${code}`);
+      const copy = el("button", { type: "button", onclick: async () => { try { await navigator.clipboard.writeText(`/lier ${code}`); copy.textContent = "Copié"; } catch { getSelection().selectAllChildren(command); copy.textContent = "Sélectionnée : faites Ctrl+C"; } } }, "Copier la commande");
+      place.replaceChildren(el("div", { class: "code" }, el("strong", {}, code), copy), el("p", {}, "Envoyez ce message au bot dans les ", `${minutes} minutes : `, command));
     } catch (error) { fail(place, error); }
   };
   const admin = user.permissions.includes("utilisateurs:gerer");

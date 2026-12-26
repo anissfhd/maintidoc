@@ -118,6 +118,8 @@ Quand tout marche, le dossier `colis` peut être supprimé.
 Pour tout reconstruire depuis les sources publiques, sans la release, suivez [docs/installation.md](docs/installation.md).
 L'indexation des manuels prend environ 45 minutes.
 
+**Sous Windows, le plus simple :** double-cliquez sur `demarrer.cmd`. Il lance Ollama, le site et le bot, puis ouvre le navigateur.
+
 ## 3. Ce qui est fait
 
 | Étape de la feuille de route | État |
