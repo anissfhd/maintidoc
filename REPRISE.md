@@ -48,7 +48,7 @@ winget install --id astral-sh.uv -e
 winget install --id Ollama.Ollama -e
 ```
 
-**2. Se connecter à GitHub**, avec le compte qui possède ce dépôt privé :
+**2. Se connecter à GitHub :**
 
 ```powershell
 gh auth login
