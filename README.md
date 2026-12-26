@@ -65,9 +65,8 @@ Le détail, les réglages et l'analyse des erreurs sont dans [docs/evaluation.md
   alors le PC, et ce choix n'a pas été mesuré.
 - La traduction française est automatique. La version anglaise et la page du manuel font foi.
 - La recherche manque la bonne page pour quatre questions sur dix, surtout quand elles sont très générales.
-- L'image Docker n'a pas été construite sur ce poste, car Docker Desktop n'y était pas lancé. Seule la configuration
-  a été vérifiée.
-- Le bot Telegram est testé avec un faux serveur. Il lui faut votre jeton pour un essai réel.
+- Docker a été essayé sur un seul PC Windows, avec l'Ollama du PC. L'Ollama en conteneur n'a pas été essayé.
+- Le bot Telegram est relié à un vrai compte. Les questions et les tickets n'y sont testés qu'avec un faux serveur.
 - MaintiDoc est un projet pédagogique. Il ne remplace pas la documentation officielle d'un appareil.
 
 ## Documentation

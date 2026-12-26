@@ -48,19 +48,21 @@ Le bot a exactement les droits du compte lié. Il accepte les questions, les pho
 ## Avec Docker
 
 ```powershell
-docker compose up -d --build
-docker compose run --rm indexation                             # une seule fois
+docker compose up -d --build api                               # sans l'Ollama en conteneur
+docker compose run --rm api python scripts/copier_index.py     # une seule fois
 docker compose --profile telegram --profile suivi up -d        # facultatif
 ```
 
-Le dossier `data` doit déjà contenir les données et les modèles. L'indexation relit tous les manuels, car Qdrant
-est alors un serveur séparé. Dans Docker Desktop, donnez au moins 8 Go de mémoire si Ollama tourne aussi dans Docker.
+Le dossier `data` doit déjà contenir les données et les modèles. Qdrant est alors un serveur
+séparé : `copier_index.py` y copie l'index déjà calculé en quelques secondes. Sans index, lancez
+`docker compose run --rm indexation`, qui relit tous les manuels. Dans Docker Desktop, donnez au moins 8 Go de mémoire si Ollama tourne aussi dans Docker.
 Pour garder l'Ollama du PC, ajoutez `MAINTIDOC_DOCKER_OLLAMA_URL=http://host.docker.internal:11434` dans `.env`.
+Pour utiliser celui de Docker, lancez `docker compose up -d --build` : il télécharge le modèle au premier démarrage.
 
 | Service | Adresse |
 |---|---|
 | Application | http://127.0.0.1:8000 |
-| MLflow | http://127.0.0.1:5000 |
+| MLflow | http://127.0.0.1:5000/#/experiments/3/runs (essais de recherche) |
 | Prometheus | http://127.0.0.1:9090 |
 | Grafana | http://127.0.0.1:3000 (compte `admin`, mot de passe `GRAFANA_PASSWORD` de `.env`) |
 
@@ -92,6 +94,7 @@ cd finetuning; uv run python entrainer.py
 ```
 
 Pour suivre les essais dans MLflow, installez `uv sync --group mlops` et remplissez `MAINTIDOC_MLFLOW_URI`.
+`uv run python scripts/suivi_mlflow.py` y envoie les évaluations déjà faites.
 
 ## Tests
 

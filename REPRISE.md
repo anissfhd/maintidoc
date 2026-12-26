@@ -21,7 +21,7 @@ Trois consignes viennent de `Important.txt` :
 |---|---|
 | Utiliser des données existantes, ne pas en créer | ViDoRe V3, rapports FAA et deepset/prompt-injections, tous téléchargés |
 | Ne pas utiliser FastMCP | SDK MCP officiel 2.x, classe `MCPServer` |
-| Connexion avec Telegram | Bot écrit et testé avec un faux serveur ; il manque votre jeton |
+| Connexion avec Telegram | Bot relié à un vrai compte ; une vraie question reste à envoyer |
 
 | Où | Quoi |
 |---|---|
@@ -132,8 +132,8 @@ L'indexation des manuels prend environ 45 minutes.
 | 6. Évaluation | Faite ; 24 jugements à relire (étape C) |
 | 6. Fine-tuning LoRA du reranker, projet séparé | Fait ; gain non démontré, donc non activé |
 | 7. Application web | Faite et essayée |
-| 7. Telegram | Code fait, **essai réel à faire** (étape A) |
-| 7. Docker, MLflow, Prometheus, Grafana | Configuration faite, **images à construire** (étape B) |
+| 7. Telegram | Compte relié, **question réelle à envoyer** (étape A) |
+| 7. Docker, MLflow, Prometheus, Grafana | Faits et essayés (étape B) |
 | 7. Documentation et diaporama | Faits ; répétition à faire (étape D) |
 
 | Mesure | Résultat |
@@ -182,59 +182,27 @@ Détails : [évaluation](docs/evaluation.md), [architecture](docs/architecture.m
 
 Un même jeton ne peut servir que sur un PC à la fois. Ne le mettez jamais dans git.
 
-### B. Construire et essayer Docker (obligatoire, environ 1 heure)
+### B. Docker : fait le 26 décembre 2026
 
-1. Installez Docker Desktop, redémarrez, puis lancez-le. Donnez-lui au moins 8 Go de mémoire si le PC le permet.
+L'image s'est construite sans correction. L'application, le serveur MCP, Qdrant, le bot, MLflow, Prometheus et Grafana
+tournent ensemble. 51 contrôles des fonctions et des droits sont passés dans Docker, sur une copie des données.
 
-   ```powershell
-   winget install --id Docker.DockerDesktop -e
-   ```
+Pour tout relancer, démarrez Docker Desktop et Ollama, puis :
 
-2. Arrêtez l'application lancée sans Docker, car elle utilise aussi le port 8000.
-3. Si le PC a peu de mémoire, gardez l'Ollama de Windows : ajoutez dans `.env` la ligne
-   `MAINTIDOC_DOCKER_OLLAMA_URL=http://host.docker.internal:11434`.
-4. Construisez et lancez :
+```powershell
+docker compose --profile telegram --profile suivi up -d api telegram mlflow prometheus grafana
+```
 
-   ```powershell
-   docker compose up -d --build
-   ```
+Pour tout arrêter :
 
-5. Indexez les manuels dans le Qdrant de Docker, une seule fois :
+```powershell
+docker compose --profile telegram --profile suivi down
+```
 
-   ```powershell
-   docker compose run --rm indexation
-   ```
-
-6. Vérifiez que `api` et `mcp` sont marqués `healthy` :
-
-   ```powershell
-   docker compose ps
-   ```
-
-7. Ouvrez http://127.0.0.1:8000 et posez une question.
-8. Lancez le suivi, puis ouvrez MLflow (port 5000), Prometheus (9090) et Grafana (3000, compte `admin`, mot de passe
-   `GRAFANA_PASSWORD` de `.env`) :
-
-   ```powershell
-   docker compose --profile suivi up -d
-   ```
-
-9. Avec un jeton Telegram, essayez aussi le bot dans Docker :
-
-   ```powershell
-   docker compose --profile telegram up -d
-   ```
-
-10. Gardez des captures d'écran pour la soutenance, puis arrêtez :
-
-    ```powershell
-    docker compose --profile telegram --profile suivi down
-    ```
-
-11. Dans `README.md`, retirez la limite qui dit que l'image n'a pas été construite.
-
-Ces images n'ont jamais été construites : une correction peut être nécessaire. Cherchez l'erreur avec
-`docker compose logs api mcp`.
+- N'ajoutez pas `-v` à `down` : cela efface l'index et les essais MLflow.
+- Docker et `demarrer.cmd` utilisent le même port 8000 et le même bot : ne lancez pas les deux ensemble.
+- Si le moteur de Docker ne répond pas au premier démarrage, quittez Docker Desktop, tapez `wsl --shutdown`, relancez-le.
+- Reste à faire : garder des captures d'écran pour la soutenance.
 
 ### C. Relire les 24 réponses jugées (obligatoire, environ 1 heure)
 
