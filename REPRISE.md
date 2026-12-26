@@ -70,14 +70,15 @@ uv sync
 **5. Récupérer les données et les modèles :**
 
 ```powershell
-gh release download donnees-v1 --dir colis
+uv run python scripts/colis.py telecharger
 ```
 
 ```powershell
 uv run python scripts/colis.py restaurer
 ```
 
-Le script vérifie les empreintes et n'écrase jamais des données présentes. Sans `gh`, téléchargez les trois fichiers
+Le téléchargement fait 868 Mo et reprend seul après une coupure. La restauration vérifie les empreintes et n'écrase
+jamais des données présentes. En cas de blocage, téléchargez les trois fichiers
 depuis la page **Releases** du dépôt et placez-les dans un dossier `colis`.
 
 **6. Créer les secrets et les comptes de ce PC :**
@@ -286,6 +287,7 @@ QLoRA et Unsloth. Le projet séparé est dans `finetuning`.
 |---|---|
 | `uv`, `gh` ou `ollama` n'est pas reconnu | Fermez et rouvrez PowerShell |
 | « Rien n'a été modifié : data/ contient déjà… » | Déplacez ces éléments, puis relancez `restaurer` avant `init` |
+| Téléchargement interrompu | Relancez `uv run python scripts/colis.py telecharger` : il reprend où il s'est arrêté |
 | « est abîmé » pendant la restauration | Supprimez le fichier indiqué et téléchargez-le de nouveau |
 | « absent ou trop court » au démarrage | Lancez `uv run python -m maintidoc init` |
 | « already accessed by another instance » | Arrêtez l'application, puis relancez la commande |
@@ -325,5 +327,7 @@ uv run python scripts/colis.py creer
 ```powershell
 gh release create donnees-v2 colis/maintidoc-donnees.zip colis/maintidoc-modeles.zip colis/SHA256SUMS.txt --title "Données v2" --notes "Nouvel index"
 ```
+
+Changez ensuite `RELEASE` en `donnees-v2` dans `scripts/colis.py`, puis faites un commit et un push.
 
 Pour continuer avec Claude Code, ouvrez ce dossier et écrivez : « Lis REPRISE.md et continue à l'étape A ».

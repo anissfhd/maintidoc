@@ -1,6 +1,7 @@
 """Transporte les données et les modèles d'un PC à l'autre, sans refaire l'indexation.
 
     uv run python scripts/colis.py creer        # écrit colis/*.zip et colis/SHA256SUMS.txt
+    uv run python scripts/colis.py telecharger  # prend la release GitHub, reprend après une coupure
     uv run python scripts/colis.py restaurer    # vérifie les empreintes puis remplit data/
 
 Les secrets, les comptes, les conversations et le journal ne sont jamais mis dans le colis :
@@ -11,13 +12,19 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import shutil
 import sqlite3
+import subprocess
 import sys
+import time
 import zipfile
 from contextlib import closing
 from pathlib import Path
 
+import httpx
+
+RELEASE, ATTEMPTS = "donnees-v1", 30
 DATA, PARCEL = Path("data"), Path("colis")
 SUMS = PARCEL / "SHA256SUMS.txt"
 # source_reranker (470 Mo) ne sert qu'à refaire le fine-tuning, qui le retélécharge.
@@ -74,6 +81,54 @@ def create() -> None:
     SUMS.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def gh(*arguments: str) -> str:
+    """Le dépôt est privé : « gh » fournit la session ouverte par « gh auth login »."""
+    if not (program := shutil.which("gh")):
+        sys.exit("GitHub CLI est absent : winget install --id GitHub.cli -e")
+    result = subprocess.run([program, *arguments], capture_output=True, text=True, encoding="utf-8")  # noqa: S603
+    if result.returncode:
+        sys.exit(f"GitHub a refusé la demande : {result.stderr.strip()}")
+    return result.stdout.strip()
+
+
+def download() -> None:
+    from maintidoc import use_system_certificates
+
+    use_system_certificates()
+    PARCEL.mkdir(exist_ok=True)
+    assets = json.loads(gh("api", f"repos/{{owner}}/{{repo}}/releases/tags/{RELEASE}"))["assets"]
+    headers = {"Authorization": f"Bearer {gh('auth', 'token')}", "Accept": "application/octet-stream"}
+    with httpx.Client(headers=headers, timeout=60, follow_redirects=True) as client:
+        for asset in assets:
+            fetch(client, asset, PARCEL / asset["name"])
+    print("Téléchargement terminé. Étape suivante : uv run python scripts/colis.py restaurer")
+
+
+def fetch(client: httpx.Client, asset: dict, target: Path) -> None:
+    size, partial = asset["size"], target.with_name(target.name + ".part")
+    if target.exists() and target.stat().st_size == size:
+        print(f"{target.name} : déjà présent")
+        return
+    for _ in range(ATTEMPTS):
+        done = partial.stat().st_size if partial.exists() else 0
+        if done >= size:
+            break
+        print(f"{target.name} : {done / 1e6:.0f} sur {size / 1e6:.0f} Mo", flush=True)
+        try:
+            with client.stream("GET", asset["url"], headers={"Range": f"bytes={done}-"}) as response:
+                response.raise_for_status()
+                # 206 : la suite du fichier ; 200 : le serveur renvoie tout depuis le début.
+                with partial.open("ab" if response.status_code == 206 else "wb") as handle:
+                    for block in response.iter_bytes(1 << 20):
+                        handle.write(block)
+        except httpx.HTTPError as error:
+            print(f"Coupure ({type(error).__name__}) : reprise dans 3 secondes", flush=True)
+            time.sleep(3)
+    if not partial.exists() or partial.stat().st_size != size:
+        sys.exit(f"{target.name} est incomplet : relancez la commande, elle reprendra où elle s'est arrêtée.")
+    partial.replace(target)
+
+
 def restore() -> None:
     if not SUMS.exists():
         sys.exit(f"{SUMS} est absent. Téléchargez d'abord les trois fichiers de la release dans {PARCEL}/.")
@@ -103,5 +158,5 @@ if __name__ == "__main__":
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=["creer", "restaurer"])
-    create() if parser.parse_args().action == "creer" else restore()
+    parser.add_argument("action", choices=["creer", "telecharger", "restaurer"])
+    {"creer": create, "telecharger": download, "restaurer": restore}[parser.parse_args().action]()
