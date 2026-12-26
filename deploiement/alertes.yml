@@ -1,0 +1,14 @@
+groups:
+  - name: maintidoc
+    rules:
+      - alert: ApiArretee
+        expr: up{job="maintidoc"} == 0
+        for: 2m
+        annotations: { summary: "L'API MaintiDoc ne répond plus" }
+      - alert: ReponsesLentes
+        expr: histogram_quantile(0.95, sum by (le) (rate(maintidoc_tour_secondes_bucket[15m]))) > 120
+        for: 10m
+        annotations: { summary: "95 % des réponses dépassent 2 minutes" }
+      - alert: RafaleInjections
+        expr: increase(maintidoc_injections_bloquees_total[10m]) > 10
+        annotations: { summary: "Nombre inhabituel de questions bloquées" }

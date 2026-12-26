@@ -1,0 +1,186 @@
+{
+ "uid": "maintidoc",
+ "title": "MaintiDoc",
+ "timezone": "browser",
+ "schemaVersion": 41,
+ "refresh": "30s",
+ "time": {
+  "from": "now-6h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Tours par statut",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (statut) (increase(maintidoc_tours_total[10m]))",
+     "legendFormat": "{{statut}}"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Durée des tours",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.5, sum by (le) (rate(maintidoc_tour_secondes_bucket[10m])))",
+     "legendFormat": "médiane"
+    },
+    {
+     "refId": "B",
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(maintidoc_tour_secondes_bucket[10m])))",
+     "legendFormat": "95e centile"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "Tours par canal",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (canal) (increase(maintidoc_tours_total[10m]))",
+     "legendFormat": "{{canal}}"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Validations humaines",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (decision) (increase(maintidoc_validations_total[1h]))",
+     "legendFormat": "{{decision}}"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Injections bloquées (24 h)",
+   "type": "stat",
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "increase(maintidoc_injections_bloquees_total[24h])",
+     "legendFormat": "bloquées"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "title": "Réponses sans modèle (extraits exacts)",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(increase(maintidoc_tours_total{mode=\"extractif\"}[1h]))",
+     "legendFormat": "extractif"
+    }
+   ]
+  }
+ ]
+}

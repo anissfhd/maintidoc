@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaintiDoc</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <form id="login-form" class="login-card">
+      <h1>MaintiDoc</h1>
+      <p>L'assistant de maintenance qui cite la page du manuel.</p>
+      <label>Identifiant <input name="username" autocomplete="username" required maxlength="60"></label>
+      <label>Mot de passe <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary">Se connecter</button>
+      <p class="error" role="alert" id="login-error"></p>
+    </form>
+  </main>
+
+  <div id="shell" class="shell" hidden>
+    <header class="bar">
+      <a class="brand" href="#assistant">MaintiDoc</a>
+      <nav id="nav" aria-label="Sections"></nav>
+      <div class="who"><span id="who"></span><button id="logout" class="quiet">Déconnexion</button></div>
+    </header>
+    <div id="view" class="view" tabindex="-1"></div>
+  </div>
+
+  <dialog id="page-dialog" class="page-dialog" aria-labelledby="page-title">
+    <header>
+      <h2 id="page-title"></h2>
+      <div class="row">
+        <button id="page-prev" aria-label="Page précédente">←</button>
+        <span id="page-number" class="num"></span>
+        <button id="page-next" aria-label="Page suivante">→</button>
+        <button id="page-close">Fermer</button>
+      </div>
+    </header>
+    <div class="page-scroll"><img id="page-image" alt=""></div>
+  </dialog>
+
+  <noscript>MaintiDoc a besoin de JavaScript.</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

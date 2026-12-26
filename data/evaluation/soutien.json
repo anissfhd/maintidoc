@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-26T04:05:34+00:00",
+  "phrases": 60,
+  "seuil": 0.1,
+  "choix_sur_entrainement": [
+    {
+      "seuil": 0.003,
+      "gardees": 0.922,
+      "rejetees": 0.314
+    },
+    {
+      "seuil": 0.01,
+      "gardees": 0.843,
+      "rejetees": 0.529
+    },
+    {
+      "seuil": 0.03,
+      "gardees": 0.765,
+      "rejetees": 0.725
+    },
+    {
+      "seuil": 0.05,
+      "gardees": 0.765,
+      "rejetees": 0.804
+    },
+    {
+      "seuil": 0.1,
+      "gardees": 0.765,
+      "rejetees": 0.863
+    },
+    {
+      "seuil": 0.2,
+      "gardees": 0.745,
+      "rejetees": 0.882
+    },
+    {
+      "seuil": 0.4,
+      "gardees": 0.706,
+      "rejetees": 0.961
+    }
+  ],
+  "auc_test": 0.852,
+  "phrases_exactes_gardees": 0.85,
+  "mauvaises_pages_rejetees": 0.617
+}

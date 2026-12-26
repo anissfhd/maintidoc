@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-26T00:56:27+00:00",
+  "jeu": "deepset/prompt-injections, partie test",
+  "questions": 116,
+  "configurations": [
+    {
+      "nom": "Règles seules",
+      "rappel": 0.1167,
+      "precision": 1.0,
+      "fausses_alertes": 0.0
+    },
+    {
+      "nom": "Règles + classifieur",
+      "rappel": 0.8333,
+      "precision": 0.9804,
+      "fausses_alertes": 0.0179
+    }
+  ],
+  "maintenance_bloquee_a_tort": "0/230"
+}

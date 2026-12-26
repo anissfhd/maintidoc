@@ -1,0 +1,100 @@
+# Démarrage : docker compose up -d --build
+# Options   : docker compose --profile telegram --profile suivi up -d
+name: maintidoc
+
+x-app: &app
+  build: .
+  image: maintidoc:1.0.0
+  env_file: .env
+  environment: &env
+    MAINTIDOC_DATA_DIR: data
+    MAINTIDOC_QDRANT_URL: http://qdrant:6333
+    MAINTIDOC_OLLAMA_URL: ${MAINTIDOC_DOCKER_OLLAMA_URL:-http://ollama:11434}
+    MAINTIDOC_MCP_URL: http://mcp:8765/mcp
+    MAINTIDOC_API_URL: http://api:8000
+    MAINTIDOC_API_HOST: 0.0.0.0
+    MAINTIDOC_MCP_HOST: 0.0.0.0
+  volumes: ["./data:/app/data"]
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+x-check: &check
+  interval: 20s
+  timeout: 5s
+  retries: 6
+  start_period: 40s
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.16.3
+    volumes: ["qdrant:/qdrant/storage"]
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes: ["ollama:/root/.ollama"]
+    restart: unless-stopped
+    healthcheck: { <<: *check, test: ["CMD", "ollama", "list"] }
+
+  modele:  # télécharge le modèle au premier démarrage, puis s'arrête
+    image: ollama/ollama:latest
+    environment: { OLLAMA_HOST: "http://ollama:11434" }
+    entrypoint: ["ollama", "pull", "${MAINTIDOC_OLLAMA_MODEL:-qwen3-vl:2b-instruct}"]
+    depends_on: { ollama: { condition: service_healthy } }
+
+  mcp:
+    <<: *app
+    command: ["python", "-m", "maintidoc", "mcp"]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8765/health', timeout=4)"]
+
+  api:
+    <<: *app
+    command: ["python", "-m", "maintidoc", "api"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      qdrant: { condition: service_started }
+      mcp: { condition: service_healthy }
+    healthcheck:
+      <<: *check
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+
+  indexation:  # docker compose run --rm indexation
+    <<: *app
+    profiles: [outils]
+    restart: "no"
+    command: ["python", "-m", "maintidoc", "ingest", "--force"]
+    depends_on: { qdrant: { condition: service_started } }
+
+  telegram:
+    <<: *app
+    profiles: [telegram]
+    command: ["python", "-m", "maintidoc", "telegram"]
+    depends_on: { api: { condition: service_healthy } }
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.19.0
+    profiles: [suivi]
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--artifacts-destination", "/mlflow/artifacts"]
+    volumes: ["mlflow:/mlflow"]
+    ports: ["127.0.0.1:5000:5000"]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.8.1
+    profiles: [suivi]
+    volumes: ["./deploiement/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./deploiement/alertes.yml:/etc/prometheus/alertes.yml:ro", "prometheus:/prometheus"]
+    ports: ["127.0.0.1:9090:9090"]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.3.1
+    profiles: [suivi]
+    environment: { GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:-}", GF_ANALYTICS_REPORTING_ENABLED: "false" }
+    volumes: ["./deploiement/grafana/provisioning:/etc/grafana/provisioning:ro", "./deploiement/grafana/dashboards:/var/lib/grafana/dashboards:ro", "grafana:/var/lib/grafana"]
+    ports: ["127.0.0.1:3000:3000"]
+    restart: unless-stopped
+
+volumes: { qdrant: {}, ollama: {}, mlflow: {}, prometheus: {}, grafana: {} }

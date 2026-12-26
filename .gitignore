@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+# Les données et modèles voyagent dans la release GitHub (scripts/colis.py), pas dans git.
+data/*
+!data/evaluation/
+colis/
+mlruns/
+mlflow.db
+.pytest_cache/
+.ruff_cache/

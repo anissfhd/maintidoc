@@ -1,0 +1,13 @@
+.venv
+.env
+data
+finetuning
+tests
+mlruns
+**/__pycache__
+.pytest_cache
+.ruff_cache
+*.jpg
+*.jpeg
+*.png
+colis
