@@ -316,7 +316,7 @@ git push
 ```
 
 Git transporte le code, pas `data` : les tickets et les comptes restent propres à chaque PC. Si vous indexez de nouveaux
-manuels, refaites un colis puis publiez une nouvelle release :
+manuels, arrêtez l'application, refaites un colis, puis publiez une nouvelle release :
 
 ```powershell
 uv run python scripts/colis.py creer
