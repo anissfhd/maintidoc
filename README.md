@@ -19,7 +19,7 @@ uv run python -m maintidoc start
 
 Ouvrez ensuite http://127.0.0.1:8000. Les comptes de démonstration sont dans `data/comptes_demo.txt`.
 
-**Sur un nouveau PC, commencez par [REPRISE.md](REPRISE.md)** : installation, état du projet et étapes restantes.
+**Pour installer le projet, commencez par [REPRISE.md](REPRISE.md)** : installation, état du projet et étapes restantes.
 Pour tout reconstruire depuis les sources publiques, suivez [docs/installation.md](docs/installation.md).
 
 ## Exemples à essayer
@@ -71,7 +71,7 @@ Le détail, les réglages et l'analyse des erreurs sont dans [docs/evaluation.md
 
 ## Documentation
 
-- [Reprise sur un autre PC et étapes restantes](REPRISE.md)
+- [Guide d'installation et étapes restantes](REPRISE.md)
 - [Installation et utilisation](docs/installation.md)
 - [Architecture et sécurité](docs/architecture.md)
 - [Données et licences](docs/donnees.md)

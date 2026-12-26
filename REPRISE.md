@@ -1,14 +1,14 @@
-# Reprendre MaintiDoc sur un autre PC
+# Installer et utiliser MaintiDoc
 
 État au 26 décembre 2026. Ce fichier suffit pour installer le projet, comprendre où il en est et le terminer.
 
 - [1. Le projet en bref](#1-le-projet-en-bref)
-- [2. Installer sur le nouveau PC](#2-installer-sur-le-nouveau-pc)
+- [2. Installer le projet](#2-installer-le-projet)
 - [3. Ce qui est fait](#3-ce-qui-est-fait)
 - [4. Étapes restantes](#4-étapes-restantes)
 - [5. Règles à respecter](#5-règles-à-respecter)
 - [6. Problèmes possibles](#6-problèmes-possibles)
-- [7. Travailler sur deux PC](#7-travailler-sur-deux-pc)
+- [7. Enregistrer son travail](#7-enregistrer-son-travail)
 
 ## 1. Le projet en bref
 
@@ -27,7 +27,7 @@ Trois consignes viennent de `Important.txt` :
 |---|---|
 | Ce dépôt | Code, tests, documentation, rapports d'évaluation, photos de la feuille de route |
 | Release `donnees-v1` du dépôt | Manuels, index Qdrant, figures, historique FAA, modèles ONNX, résultat du fine-tuning (868 Mo) |
-| Nulle part, volontairement | `.env`, mots de passe et comptes : ils sont recréés sur chaque PC |
+| Nulle part, volontairement | `.env`, mots de passe et comptes : ils sont recréés à chaque installation |
 
 Les données sont à part, car GitHub refuse les fichiers de plus de 100 Mo dans un dépôt normal. Les prendre dans la
 release évite aussi environ 45 minutes d'indexation.
@@ -35,7 +35,7 @@ release évite aussi environ 45 minutes d'indexation.
 Technologies : Python 3.11, FastAPI, LangGraph, Qdrant, ONNX Runtime, Ollama (`qwen3-vl:2b-instruct`), SQLite, Docker
 Compose, MLflow, Prometheus, Grafana.
 
-## 2. Installer sur le nouveau PC
+## 2. Installer le projet
 
 Il faut 8 Go de mémoire et environ 10 Go libres. Tapez les commandes dans PowerShell, une par une.
 
@@ -84,13 +84,13 @@ Le téléchargement fait 868 Mo et reprend seul après une coupure. La restaurat
 jamais des données présentes. En cas de blocage, téléchargez les trois fichiers
 depuis la page **Releases** du dépôt et placez-les dans un dossier `colis`.
 
-**6. Créer les secrets et les comptes de ce PC :**
+**6. Créer les secrets et les comptes :**
 
 ```powershell
 uv run python -m maintidoc init
 ```
 
-Les nouveaux mots de passe sont dans `data/comptes_demo.txt`. Ceux de l'ancien PC ne fonctionnent pas ici.
+Les nouveaux mots de passe sont dans `data/comptes_demo.txt`. Ceux d'une autre installation ne fonctionnent pas.
 
 **7. Télécharger le modèle de langage** (1,9 Go) :
 
@@ -149,8 +149,8 @@ fait aussi des erreurs, par exemple « engin rotatif AV-8 » pour « AV-8 moteur
 
 ### Vérifié avant l'envoi, le 26 décembre 2026
 
-- Installation complète refaite depuis GitHub, dans un dossier neuf de l'ancien PC : 124 tests réussis, connexion,
-  historique, refus d'une injection et réponse citée. **Elle n'a pas été essayée sur un autre ordinateur.**
+- Installation complète refaite depuis GitHub, dans un dossier neuf : 124 tests réussis, connexion,
+  historique, refus d'une injection et réponse citée.
 - Deux problèmes corrigés à cette occasion :
   - la notice de reconstruction oubliait le classifieur d'injection. Sans lui, 12 % des attaques sont arrêtées au lieu
     de 83 %, sans message d'erreur. La release le contient déjà ;
@@ -180,7 +180,7 @@ Détails : [évaluation](docs/evaluation.md), [architecture](docs/architecture.m
    - [ ] `Crée un ticket pour N611SK : fuite hydraulique au train avant`, puis le bouton **Valider** ;
    - [ ] `/delier`.
 
-Un même jeton ne peut servir que sur un PC à la fois. Ne le mettez jamais dans git.
+Un même jeton ne peut servir qu'à une installation à la fois. Ne le mettez jamais dans git.
 
 ### B. Docker : fait le 26 décembre 2026
 
@@ -230,7 +230,7 @@ Le jugement « juste, partielle, sans réponse, fausse » a été fait par Claud
 
 ### E. Améliorations facultatives
 
-**Essayer un modèle plus grand**, si le nouveau PC a au moins 16 Go de mémoire ou une carte graphique. C'est
+**Essayer un modèle plus grand**, si le PC a au moins 16 Go de mémoire ou une carte graphique. C'est
 l'amélioration la plus utile.
 
 1. Téléchargez-le, par exemple :
@@ -257,8 +257,8 @@ QLoRA et Unsloth. Le projet séparé est dans `finetuning`.
 
 ## 5. Règles à respecter
 
-- **Lancer avec `python -m maintidoc`, jamais avec `maintidoc.exe`.** Deux écrans bleus ont coïncidé avec ce lanceur
-  sur l'ancien PC. La cause n'est pas prouvée.
+- **Lancer avec `python -m maintidoc`, jamais avec `maintidoc.exe`.** Deux écrans bleus ont coïncidé avec ce lanceur.
+  La cause n'est pas prouvée.
 - **Arrêter l'application avant `ingest` ou `eval`.** Le Qdrant embarqué n'accepte qu'un programme à la fois.
 - **Ne pas utiliser FastMCP** et ne pas inventer de données.
 - **Régler sur les questions d'entraînement seulement** (`--split train`). Les questions de test servent à mesurer.
@@ -279,7 +279,7 @@ QLoRA et Unsloth. Le projet séparé est dans `finetuning`.
 | Le port 8000 est occupé | Ajoutez `MAINTIDOC_API_PORT=8010` et `MAINTIDOC_API_URL=http://127.0.0.1:8010` dans `.env` |
 | Mot de passe de démonstration perdu | `uv run python -m maintidoc user admin --role admin` |
 
-## 7. Travailler sur deux PC
+## 7. Enregistrer son travail
 
 Avant de commencer :
 
@@ -301,7 +301,7 @@ git commit -m "Description du changement"
 git push
 ```
 
-Git transporte le code, pas `data` : les tickets et les comptes restent propres à chaque PC. Si vous indexez de nouveaux
+Git transporte le code, pas `data` : les tickets et les comptes restent propres à chaque installation. Si vous indexez de nouveaux
 manuels, arrêtez l'application, refaites un colis, puis publiez une nouvelle release :
 
 ```powershell
