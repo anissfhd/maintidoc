@@ -12,6 +12,8 @@
 
 ## 1. Le projet en bref
 
+Projet académique du module **IA Générative**, rendu le 26/12/2026.
+
 MaintiDoc est un assistant de maintenance aéronautique. Il répond en français à partir de 23 manuels en anglais, montre
 la page utilisée, consulte 190 960 rapports de la FAA et prépare des tickets qu'une personne valide.
 

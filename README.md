@@ -1,5 +1,7 @@
 # MaintiDoc
 
+Projet académique du module **IA Générative**, rendu le 26/12/2026.
+
 Assistant de maintenance aéronautique. Il répond en français à partir de manuels techniques en anglais, montre la page
 utilisée, consulte l'historique des appareils et prépare des tickets qu'une personne valide.
 
